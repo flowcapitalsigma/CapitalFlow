@@ -8,7 +8,8 @@
 <p align="center">
   <img alt="status" src="https://img.shields.io/badge/status-en%20desarrollo-yellow">
   <img alt="license" src="https://img.shields.io/badge/license-privado-lightgrey">
-  <img alt="node" src="https://img.shields.io/badge/node-%3E%3D20-green">
+  <img alt="python" src="https://img.shields.io/badge/python-%3E%3D3.11-blue">
+  <img alt="fastapi" src="https://img.shields.io/badge/backend-FastAPI-009688">
 </p>
 
 ---
@@ -42,9 +43,11 @@
 | Capa | Tecnología |
 |---|---|
 | Frontend | Next.js (React) + Tailwind CSS |
-| Backend | Node.js + NestJS (TypeScript) |
+| Backend | **Python + FastAPI** (async, Pydantic v2) |
+| ORM / Migraciones | SQLAlchemy 2.0 (async) + Alembic |
 | Base de datos | PostgreSQL |
-| Cache / Colas | Redis + BullMQ |
+| Cache / Colas | Redis + Celery |
+| Servidor ASGI | Uvicorn + Gunicorn |
 | Pagos | Stripe |
 | Envíos nacionales | API privada de enviatodo.com |
 | Geocoding / distancia | Google Maps Platform |
@@ -59,16 +62,24 @@
 ```
 .
 ├── apps/
-│   ├── web/              # Frontend Next.js (catálogo, checkout, landings)
-│   └── api/               # Backend FASTapi (módulos: catalog, cart, checkout,
-│                           # orders, payments, shipping, notifications, growth)
+│   ├── frontend/                    # Frontend Next.js (catálogo, checkout, landings)
+│   └── api/                     # Backend FastAPI
+│       ├── app/
+│       │   ├── main.py            # instancia FastAPI, registro de routers
+│       │   ├── core/               # config, database, security
+│       │   ├── models/             # modelos SQLAlchemy
+│       │   ├── schemas/            # esquemas Pydantic
+│       │   ├── modules/            # catalog, cart, checkout, orders, payments,
+│       │   │                       # shipping, users, notifications, growth, admin
+│       │   └── workers/            # tareas Celery (notificaciones, webhooks)
+│       ├── alembic/                # migraciones de base de datos
+│       ├── tests/                  # pytest
+│       └── pyproject.toml
 ├── packages/
-│   ├── database/           # Esquema Prisma/SQL, migraciones, seeds
-│   ├── config/              # Configuración compartida (eslint, tsconfig)
-│   └── ui/                   # Componentes UI compartidos (opcional)
-├── docs/                       # PRD, TRD, esquema de backend, plan de implementación
+│   └── ui/                       # Componentes UI compartidos (opcional)
+├── docs/                           # PRD, TRD, esquema de backend, plan de implementación
 ├── .github/
-│   └── workflows/                # CI/CD (GitHub Actions)
+│   └── workflows/                    # CI/CD (GitHub Actions)
 ├── docker-compose.yml
 ├── .env.example
 └── README.md
@@ -77,8 +88,10 @@
 ## 🚀 Empezando
 
 ### Prerrequisitos
-- Node.js ≥ 20
-- pnpm (o npm/yarn)
+- Node.js ≥ 20 (frontend)
+- Python ≥ 3.11 (backend)
+- [uv](https://docs.astral.sh/uv/) o Poetry para dependencias de Python
+- pnpm (o npm/yarn) para el frontend
 - Docker y Docker Compose (para Postgres + Redis locales)
 - Cuentas/credenciales de: Stripe, enviatodo.com, Zernio, Google Maps Platform, Resend/SendGrid
 
@@ -89,26 +102,29 @@
 git clone https://github.com/<tu-usuario>/capital.git
 cd capital
 
-# Instalar dependencias
-pnpm install
-
 # Levantar servicios locales (Postgres + Redis)
 docker compose up -d
 
 # Copiar variables de entorno y completarlas
 cp .env.example .env
 
-# Correr migraciones y seeds
-pnpm --filter api db:migrate
-pnpm --filter api db:seed
+# ── Backend (FastAPI) ──────────────────────────────────
+cd apps/api
+uv sync                       # o: poetry install
+uv run alembic upgrade head    # correr migraciones
+uv run python -m app.seed       # cargar datos iniciales (seed)
+uv run uvicorn app.main:app --reload --port 4000
 
-# Levantar frontend y backend en modo desarrollo
+# ── Frontend (Next.js) ─────────────────────────────────
+cd ../../apps/web
+pnpm install
 pnpm dev
 ```
 
 La app quedará disponible en:
 - Frontend: `http://localhost:3000`
 - API: `http://localhost:4000`
+- Documentación interactiva de la API (Swagger UI, autogenerada por FastAPI): `http://localhost:4000/docs`
 
 ### Variables de Entorno (resumen)
 
@@ -143,8 +159,12 @@ GA4_MEASUREMENT_ID=
 ## 🧪 Testing
 
 ```bash
-pnpm test           # unit tests
-pnpm test:e2e        # end-to-end (checkout, webhooks)
+# Backend (desde apps/api)
+uv run pytest                     # unit tests
+uv run pytest tests/e2e            # end-to-end (checkout, webhooks)
+
+# Frontend (desde apps/web)
+pnpm test
 ```
 
 Los flujos de **pago (Stripe)** y **webhooks (Stripe, enviatodo.com, Zernio)** deben probarse siempre en modo sandbox/test antes de cualquier merge a `main`.

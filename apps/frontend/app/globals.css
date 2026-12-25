@@ -1,0 +1,83 @@
+@import "tailwindcss"; /* Estándar en v4 [6] */
+
+/* 1. VARIABLES GLOBALES (Optimización para Lean Startup: Variables expuestas para A/B Testing) */
+:root {
+  /* Paleta Kinetika: Rojo Enérgico, Azul Profundo y Hueso Industrial [2, 7] */
+  --brand-primary: 0 84% 60%;     /* Rojo vibrante para CTA (Neuromarketing: Urgencia) [1] */
+  --brand-secondary: 220 13% 10%; /* Negro Slate para contraste brutalista */
+  --success: 142 71% 45%;
+  --error: 0 84% 60%;
+  --bg-base: 210 20% 96%;        /* Gris concreto suave (Soft Brutalism) [7] */
+  --surface: 0 0% 100%;
+  --room-bg: 210 20% 98%;      /* Blanco concreto cálido */
+  --accent-soft: 0 84% 60% / 0.1; /* Rojo Kinetika lavado para fondos */
+  --glass-stroke: 0 0% 0% / 0.2;
+  
+  /* Tokens de Estructura: Bordes audaces y radios controlados */
+  --radius-l: 0px;               /* Brutalismo puro: esquinas afiladas para cards */
+  --radius-m: 0px;
+  
+  --transition-room: 0.6s cubic-bezier(0.22, 1, 0.36, 1);/* Botones rectangulares para mayor autoridad visual */
+  
+  --font-base-size: 16px;        /* Prevención de auto-zoom en iOS (Mobile-First) [8] */
+}
+
+@layer base {
+  body {
+    background-color: hsl(var(--bg-base));
+    color: hsl(var(--brand-secondary));
+    font-size: var(--font-base-size);
+    /* Storytelling sensorial: Fondo con textura sutil de ruido/concreto */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    background-opacity: 0.05;
+    @apply antialiased selection:bg-orange-500 selection:text-white;
+  }
+}
+
+.bg-concrete {
+  background-color: hsl(var(--bg-base));
+  background-image: url("data:image/svg+xml,..."); /* Textura de ruido sutil */
+  @apply relative overflow-hidden;
+}
+
+/* Sombra Pro Max para el pedestal del producto */
+.shadow-brutalist-lg {
+  shadow: 12px 12px 0px 0px rgba(0,0,0,1);
+}
+
+@layer components {
+  /* BOTÓN PRIMARIO: Sombra sólida offset (Brutalismo) + Contraste (Neuromarketing) [1, 9] */
+  .btn-primary {
+    @apply min-h-[52px] px-8 py-3 bg-[hsl(var(--brand-primary))] text-white font-black uppercase
+           border-2 border-[hsl(var(--brand-secondary))] 
+           shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] 
+           transition-all duration-150 relative overflow-hidden;
+  }
+  
+  .btn-primary:active {
+    @apply shadow-none translate-x-[2px] translate-y-[2px];
+  }
+  
+  .btn-primary:disabled {
+    @apply opacity-50 grayscale pointer-events-none;
+  }
+
+  /* PRODUCT CARD: Jerarquía visual clara y Anclaje de Precio [1, 10] */
+  .product-card {
+    @apply bg-white border-2 border-[hsl(var(--brand-secondary))] 
+           shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] 
+           transition-transform duration-300 hover:-translate-y-1;
+  }
+
+  /* BADGE DE ESCASEZ: Disparador de Aversión a la Pérdida [1, 11] */
+  .badge-scarcity {
+    @apply bg-[hsl(var(--brand-secondary))] text-white text-[10px] font-black 
+           uppercase px-3 py-1 border border-white animate-bounce;
+  }
+}
+
+@layer utilities {
+  .touch-target {
+    @apply min-w-[48px] min-h-[48px] flex items-center justify-center; /* Ley de Fitts optimizada [12, 13] */
+  }
+}
